@@ -50,7 +50,7 @@ export default function LandingPage() {
           className="mb-4 font-mono text-xs uppercase tracking-[0.35em]"
           style={{ color: "var(--accent-cyan)" }}
         >
-          Demo · Ukraine
+          Ukraine · Live
         </p>
 
         {/* Main title */}

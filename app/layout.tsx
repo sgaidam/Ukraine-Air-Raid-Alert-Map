@@ -28,7 +28,7 @@ const bebasNeue = Bebas_Neue({
 export const metadata: Metadata = {
   title: "Карта повітряних тривог — Україна",
   description:
-    "Інтерактивна карта повітряних тривог по регіонах України (демо-дані).",
+    "Інтерактивна карта повітряних тривог по регіонах України в режимі реального часу.",
 };
 
 export default function RootLayout({
