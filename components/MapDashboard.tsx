@@ -17,6 +17,7 @@ const POLL_INTERVAL_MS = 30_000;
 type Props = {
   viewBox: string;
   initialRegions: RegionRow[];
+  initialDataOk: boolean;
 };
 
 function ScrollHint({ onClick }: { onClick: () => void }) {
@@ -65,11 +66,11 @@ function ApiErrorBanner({ message }: { message: string }) {
   );
 }
 
-export function MapDashboard({ viewBox, initialRegions }: Props) {
+export function MapDashboard({ viewBox, initialRegions, initialDataOk }: Props) {
   const router = useRouter();
   const { t } = usePreferences();
   const [regions, setRegions] = useState<RegionRow[]>(initialRegions);
-  const [apiError, setApiError] = useState(false);
+  const [apiError, setApiError] = useState(!initialDataOk);
   const [hovered, setHovered] = useState<{
     region: RegionRow;
     x: number;
@@ -105,9 +106,11 @@ export function MapDashboard({ viewBox, initialRegions }: Props) {
             const snap = snapshotMap.get(r.id);
             return {
               ...r,
-              status: snap ? ("active" as const) : ("clear" as const),
+              status: snap?.status ?? "clear",
               alertType: snap?.alertType ?? null,
               alertStartedAt: snap?.alertStartedAt ?? null,
+              affectedDistricts: snap?.affectedDistricts ?? [],
+              secondaryAlerts: snap?.secondaryAlerts ?? [],
               specificThreat: null,
             };
           }),
@@ -195,6 +198,24 @@ export function MapDashboard({ viewBox, initialRegions }: Props) {
               onRegionClick={onRegionClick}
               activeRegionId={hovered?.region.id ?? null}
             />
+            {apiError ? (
+              <div
+                className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg"
+                style={{ background: "rgba(6, 9, 15, 0.72)", backdropFilter: "blur(2px)" }}
+                aria-live="polite"
+              >
+                <p
+                  className="rounded-lg border px-5 py-3 text-center font-mono text-xs uppercase tracking-widest"
+                  style={{
+                    borderColor: "var(--alert-amber-border)",
+                    background: "var(--alert-amber-bg)",
+                    color: "var(--alert-amber)",
+                  }}
+                >
+                  ⚠ {t.apiUnavailable}
+                </p>
+              </div>
+            ) : null}
           </section>
 
           {/* Stat cards — clickable: scroll to Section 2 + set filter */}
@@ -204,8 +225,8 @@ export function MapDashboard({ viewBox, initialRegions }: Props) {
               preAlert={preAlert}
               clear={clear}
               t={t}
-              onActiveClick={() => scrollToAlerts("active")}
-              onPreAlertClick={() => scrollToAlerts("pre_alert")}
+              onActiveClick={() => scrollToAlerts("alert")}
+              onPreAlertClick={() => scrollToAlerts("partial")}
               onClearClick={() => scrollToAlerts("clear")}
             />
           </div>

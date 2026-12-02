@@ -16,10 +16,14 @@ type Props = {
 
 function regionShapeClass(status: RegionRow["status"]): string {
   switch (status) {
-    case "active":
-      return "map-region map-region--active";
-    case "pre_alert":
-      return "map-region map-region--pre";
+    case "red":
+      return "map-region map-region--red";
+    case "yellow":
+      return "map-region map-region--yellow";
+    case "partial_red":
+      return "map-region map-region--partial-red";
+    case "partial_yellow":
+      return "map-region map-region--partial-yellow";
     default:
       return "map-region map-region--clear";
   }
@@ -37,6 +41,18 @@ export function UkraineMap({ viewBox, regions, onHover, onRegionClick, activeReg
       aria-label={t.mapAriaLabel}
       onTouchEnd={() => onHover(null)}
     >
+      <defs>
+        {/* Diagonal stripe pattern for partial_red regions */}
+        <pattern id="stripe-red" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+          <rect width="6" height="6" fill="#1e293b" />
+          <rect width="3" height="6" fill="#ef4444" opacity="0.65" />
+        </pattern>
+        {/* Diagonal stripe pattern for partial_yellow regions */}
+        <pattern id="stripe-yellow" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+          <rect width="6" height="6" fill="#1e293b" />
+          <rect width="3" height="6" fill="#f59e0b" opacity="0.65" />
+        </pattern>
+      </defs>
       {regions.map((region) => (
         <path
           key={region.id}

@@ -9,49 +9,50 @@ export type MockRegionAlert = {
 };
 
 /**
- * Demo-mode current alert snapshot. Regions omitted here are treated as `clear`.
- * Swap this layer later for API/Supabase without changing UI components.
+ * DEV ONLY — never imported in production code paths.
+ * Used only for local UI development when ALERTS_API_TOKEN is absent.
+ * Production always uses getLiveRegionRows() which never falls back here.
  */
 export const MOCK_REGION_ALERTS: Record<string, MockRegionAlert> = {
   kharkiv: {
-    status: "active",
+    status: "red",
     alertType: "air_raid",
     alertStartedAt: "2026-03-21T16:20:00+02:00",
   },
   "kyiv-city": {
-    status: "active",
-    alertType: "missile",
+    status: "red",
+    alertType: "air_raid",
     alertStartedAt: "2026-03-21T16:45:00+02:00",
   },
   sumy: {
-    status: "active",
-    alertType: "drone",
+    status: "partial_red",
+    alertType: "air_raid",
     alertStartedAt: "2026-03-21T15:10:00+02:00",
   },
   odessa: {
-    status: "active",
+    status: "red",
     alertType: "air_raid",
     specificThreat: { uk: "Крилаті ракети", en: "Cruise missiles" },
     alertStartedAt: "2026-03-21T14:00:00+02:00",
   },
   zaporizhia: {
-    status: "active",
+    status: "partial_yellow",
     alertType: "air_raid",
     alertStartedAt: "2026-03-21T13:30:00+02:00",
   },
   dnipropetrovsk: {
-    status: "pre_alert",
-    alertType: "artillery_shelling",
+    status: "yellow",
+    alertType: "air_raid",
     alertStartedAt: null,
   },
   mykolaiv: {
-    status: "pre_alert",
-    alertType: "drone",
+    status: "partial_yellow",
+    alertType: "air_raid",
     alertStartedAt: null,
   },
   kherson: {
-    status: "pre_alert",
-    alertType: "missile",
+    status: "yellow",
+    alertType: "air_raid",
     alertStartedAt: null,
   },
 };

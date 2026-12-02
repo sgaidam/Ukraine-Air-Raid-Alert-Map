@@ -16,7 +16,7 @@ export function MapTicker({ regions }: Props) {
   const { locale, timeZoneIana, t } = usePreferences();
 
   const hot = regions.filter(
-    (r) => r.status === "active" || r.status === "pre_alert",
+    (r) => r.status === "red" || r.status === "yellow" || r.status === "partial_red" || r.status === "partial_yellow",
   );
   let line: string;
   if (hot.length === 0) {
@@ -26,7 +26,7 @@ export function MapTicker({ regions }: Props) {
     const time = formatTimeInZone(now, timeZoneIana, locale);
     const parts = hot.map((r) => {
       const name = (locale === "uk" ? r.nameUk : r.nameEn).toUpperCase();
-      const status = statusLabelFromMessages(t, r.status).toUpperCase();
+      const status = statusLabelFromMessages(t, r.status as Parameters<typeof statusLabelFromMessages>[1]).toUpperCase();
       const threat = formatThreatTypeForDisplay(
         r.alertType,
         r.specificThreat,

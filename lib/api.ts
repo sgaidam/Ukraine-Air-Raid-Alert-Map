@@ -1,5 +1,4 @@
 import mapData from "@/data/ukraine-map-data.js";
-import { MOCK_REGION_ALERTS } from "@/data/mockAlerts";
 import { REGIONS_BY_ID } from "@/data/regions";
 import { parseActiveAlerts } from "@/lib/alertsParser";
 import type { RegionRow, AlertSnapshot } from "@/lib/types";
@@ -27,39 +26,49 @@ function buildFromSnapshots(snapshots: AlertSnapshot[]): RegionRow[] {
       path: loc.path,
       nameUk: meta.nameUk,
       nameEn: meta.nameEn,
-      status: snap ? ("active" as const) : ("clear" as const),
+      status: snap?.status ?? "clear",
       alertType: snap?.alertType ?? null,
       alertStartedAt: snap?.alertStartedAt ?? null,
+      affectedDistricts: snap?.affectedDistricts ?? [],
+      secondaryAlerts: snap?.secondaryAlerts ?? [],
       specificThreat: null,
     };
   });
 }
 
-function buildFromMock(): RegionRow[] {
+/** All regions clear with empty alert data — used when the API is unreachable. */
+function buildEmpty(): RegionRow[] {
   return mapData.locations.map((loc: { id: string; path: string }) => {
     const meta = REGIONS_BY_ID[loc.id];
     if (!meta) throw new Error(`Missing region metadata for SVG id: ${loc.id}`);
-    const mock = MOCK_REGION_ALERTS[loc.id];
     return {
       id: loc.id,
       path: loc.path,
       nameUk: meta.nameUk,
       nameEn: meta.nameEn,
-      status: mock?.status ?? "clear",
-      alertType: mock?.alertType ?? null,
-      alertStartedAt: mock?.alertStartedAt ?? null,
-      specificThreat: mock?.specificThreat ?? null,
+      status: "clear" as const,
+      alertType: null,
+      alertStartedAt: null,
+      affectedDistricts: [],
+      secondaryAlerts: [],
+      specificThreat: null,
     };
   });
 }
 
+export type LiveRegionResult =
+  | { ok: true; rows: RegionRow[] }
+  | { ok: false; rows: RegionRow[] };
+
 /**
  * Fetch live region rows from the alerts.in.ua API (server-side only).
- * Falls back to mock data if the token is missing or the API is unreachable.
+ * Never falls back to mock data.
+ * Returns ok:false (with empty rows) when the token is missing or the API fails,
+ * so the UI can show an explicit "data unavailable" message instead of silent all-clear.
  */
-export async function getLiveRegionRows(): Promise<RegionRow[]> {
+export async function getLiveRegionRows(): Promise<LiveRegionResult> {
   const token = process.env.ALERTS_API_TOKEN;
-  if (!token) return buildFromMock();
+  if (!token) return { ok: false, rows: buildEmpty() };
 
   try {
     const res = await fetch("https://api.alerts.in.ua/v1/alerts/active.json", {
@@ -70,20 +79,11 @@ export async function getLiveRegionRows(): Promise<RegionRow[]> {
       cache: "no-store",
     });
 
-    if (!res.ok) return buildFromMock();
+    if (!res.ok) return { ok: false, rows: buildEmpty() };
 
     const raw = await res.json();
-    return buildFromSnapshots(parseActiveAlerts(raw));
+    return { ok: true, rows: buildFromSnapshots(parseActiveAlerts(raw?.alerts ?? raw)) };
   } catch {
-    return buildFromMock();
+    return { ok: false, rows: buildEmpty() };
   }
-}
-
-/** Synchronous mock-only accessor — kept for any non-async callers. */
-export function getRegionRows(): RegionRow[] {
-  return buildFromMock();
-}
-
-export function getRegionRowById(id: string): RegionRow | undefined {
-  return getRegionRows().find((r) => r.id === id);
 }

@@ -5,14 +5,18 @@ import { getMapMeta, getLiveRegionRows } from "@/lib/api";
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const [regions, { viewBox }] = await Promise.all([
+  const [result, { viewBox }] = await Promise.all([
     getLiveRegionRows(),
     Promise.resolve(getMapMeta()),
   ]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col py-3 sm:py-4">
-      <MapDashboard viewBox={viewBox} initialRegions={regions} />
+      <MapDashboard
+        viewBox={viewBox}
+        initialRegions={result.rows}
+        initialDataOk={result.ok}
+      />
     </div>
   );
 }

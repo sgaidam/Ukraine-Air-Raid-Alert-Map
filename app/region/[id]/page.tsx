@@ -10,19 +10,19 @@ type PageProps = {
 
 export default async function RegionPage({ params }: PageProps) {
   const { id } = await params;
-  const [allRegions, { viewBox }] = await Promise.all([
+  const [result, { viewBox }] = await Promise.all([
     getLiveRegionRows(),
     Promise.resolve(getMapMeta()),
   ]);
 
-  const region = allRegions.find((r) => r.id === id);
+  const region = result.rows.find((r) => r.id === id);
   if (!region) notFound();
 
   return (
     <RegionDetailClient
       region={region}
       viewBox={viewBox}
-      allRegions={allRegions}
+      allRegions={result.rows}
     />
   );
 }

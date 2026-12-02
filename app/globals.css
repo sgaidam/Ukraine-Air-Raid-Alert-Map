@@ -229,27 +229,53 @@ body {
   fill: #1e293b;
 }
 
-.map-region--active {
+/* Oblast-level alerts — solid fill */
+.map-region--red {
   fill: var(--alert-red);
   animation: raid-pulse 2.5s ease-in-out infinite;
 }
 
-.map-region--pre {
+.map-region--yellow {
   fill: var(--alert-amber);
   filter: drop-shadow(0 0 8px var(--alert-amber-glow));
 }
+
+/* Sub-region only alerts — diagonal stripe pattern */
+.map-region--partial-red {
+  fill: url(#stripe-red);
+  stroke: var(--alert-red);
+  stroke-width: 0.8;
+}
+
+.map-region--partial-yellow {
+  fill: url(#stripe-yellow);
+  stroke: var(--alert-amber);
+  stroke-width: 0.8;
+}
+
+/* Legacy aliases so any existing class references still compile */
+.map-region--active  { fill: var(--alert-red); animation: raid-pulse 2.5s ease-in-out infinite; }
+.map-region--pre     { fill: var(--alert-amber); filter: drop-shadow(0 0 8px var(--alert-amber-glow)); }
 
 .map-region--clear:hover {
   filter: brightness(1.12) drop-shadow(0 0 10px var(--accent-cyan-dim));
   stroke: var(--accent-cyan);
 }
 
+.map-region--red:hover,
 .map-region--active:hover {
   stroke: var(--accent-cyan);
 }
 
+.map-region--yellow:hover,
 .map-region--pre:hover {
   stroke: var(--accent-cyan);
+}
+
+.map-region--partial-red:hover,
+.map-region--partial-yellow:hover {
+  stroke: var(--accent-cyan);
+  stroke-width: 1;
 }
 
 @keyframes raid-pulse {
@@ -336,7 +362,8 @@ body {
   .glass-panel::before,
   .ticker-text,
   .map-container::after,
-  .map-region--active {
+  .map-region--active,
+  .map-region--red {
     animation: none !important;
   }
 
@@ -344,7 +371,8 @@ body {
     transform: none;
   }
 
-  .map-region--pre {
+  .map-region--pre,
+  .map-region--yellow {
     filter: drop-shadow(0 0 6px var(--alert-amber-glow));
   }
 }

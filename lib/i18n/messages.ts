@@ -3,6 +3,7 @@ export type AppLocale = "uk" | "en";
 export type Messages = {
   appTitle: string;
   apiError: string;
+  apiUnavailable: string;
   mapHint: string;
   mapAriaLabel: string;
   summaryTitle: string;
@@ -37,6 +38,13 @@ export type Messages = {
   statusActive: string;
   statusPreAlert: string;
   statusClear: string;
+  statusRed: string;
+  statusYellow: string;
+  statusPartialRed: string;
+  statusPartialYellow: string;
+  affectedDistricts: string;
+  andNMore: string;
+  alsoLabel: string;
   justNow: string;
   weekHeading: string;
   statActiveLabel: string;
@@ -59,6 +67,7 @@ export const messages: Record<AppLocale, Messages> = {
   uk: {
     appTitle: "Карта повітряних тривог",
     apiError: "Дані недоступні — показуємо останній відомий стан.",
+    apiUnavailable: "Дані недоступні. Перевіряйте офіційні джерела.",
     mapHint:
       "Наведіть на область для підказки · клацніть область для деталей · мобільна прокрутка для збільшення",
     mapAriaLabel: "Карта повітряних тривог України",
@@ -94,6 +103,13 @@ export const messages: Record<AppLocale, Messages> = {
     statusActive: "Повітряна тривога",
     statusPreAlert: "Попередження",
     statusClear: "Без тривоги",
+    statusRed: "Повітряна тривога",
+    statusYellow: "Загроза (попередження)",
+    statusPartialRed: "Часткова тривога",
+    statusPartialYellow: "Часткова загроза",
+    affectedDistricts: "Райони під тривогою:",
+    andNMore: "і ще {n}",
+    alsoLabel: "Також:",
     justNow: "щойно",
     weekHeading: "Тиждень {from} — {to}",
     statActiveLabel: "Активні тривоги",
@@ -114,6 +130,7 @@ export const messages: Record<AppLocale, Messages> = {
   en: {
     appTitle: "Air raid alert map",
     apiError: "Live data unavailable — showing last known status.",
+    apiUnavailable: "Data unavailable. Check official sources.",
     mapHint:
       "Hover a region for details · click for full history · scroll/pinch the map on mobile",
     mapAriaLabel: "Map of Ukraine air raid alerts",
@@ -149,6 +166,13 @@ export const messages: Record<AppLocale, Messages> = {
     statusActive: "Air raid alert",
     statusPreAlert: "Pre-alert",
     statusClear: "All clear",
+    statusRed: "Air raid alert",
+    statusYellow: "Threat warning",
+    statusPartialRed: "Partial alert",
+    statusPartialYellow: "Partial warning",
+    affectedDistricts: "Districts under alert:",
+    andNMore: "and {n} more",
+    alsoLabel: "Also:",
     justNow: "just now",
     weekHeading: "Week of {from} — {to}",
     statActiveLabel: "Active alerts",
@@ -170,10 +194,12 @@ export const messages: Record<AppLocale, Messages> = {
 
 export function statusLabelFromMessages(
   m: Messages,
-  status: "active" | "pre_alert" | "clear",
+  status: "active" | "pre_alert" | "clear" | "red" | "yellow" | "partial_red" | "partial_yellow",
 ): string {
-  if (status === "active") return m.statusActive;
-  if (status === "pre_alert") return m.statusPreAlert;
+  if (status === "red" || status === "active") return m.statusRed;
+  if (status === "yellow" || status === "pre_alert") return m.statusYellow;
+  if (status === "partial_red") return m.statusPartialRed;
+  if (status === "partial_yellow") return m.statusPartialYellow;
   return m.statusClear;
 }
 

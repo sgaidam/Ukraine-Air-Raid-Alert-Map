@@ -15,10 +15,22 @@ const WEAPON_TYPE_LABELS: Record<string, { uk: string; en: string }> = {
   cruise_missile: { uk: "Крилаті ракети", en: "Cruise missiles" },
   ballistic_missile: { uk: "Балістичні ракети", en: "Ballistic missiles" },
   shahed: { uk: "БПЛА типу «Шахед»", en: "Shahed-type drones" },
+  unspecified_missiles: { uk: "Ракети (тип невідомий)", en: "Missiles (type unspecified)" },
+  artillery_shelling: { uk: "Артилерійський обстріл", en: "Artillery shelling" },
+  urban_fights: { uk: "Вуличні бої", en: "Urban combat" },
 };
 
 function undisclosed(locale: AppLocale): string {
   return locale === "uk" ? "нерозголошено" : "undisclosed";
+}
+
+export function formatSecondaryAlertType(
+  alertType: string,
+  locale: AppLocale,
+): string {
+  const mapped = WEAPON_TYPE_LABELS[alertType];
+  if (mapped) return locale === "uk" ? mapped.uk : mapped.en;
+  return alertType;
 }
 
 export function formatThreatTypeForDisplay(

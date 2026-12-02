@@ -41,7 +41,7 @@ export async function GET() {
     }
 
     const raw = await res.json();
-    const snapshots = parseActiveAlerts(raw);
+    const snapshots = parseActiveAlerts(raw?.alerts ?? raw);
 
     cache = { data: snapshots, ts: Date.now() };
     return NextResponse.json(snapshots);
