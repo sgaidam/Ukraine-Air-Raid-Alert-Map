@@ -11,9 +11,13 @@ type Props = {
 
 function thumbHiClass(status: RegionRow["status"]): string {
   switch (status) {
-    case "active":
+    case "red":
       return "map-thumb-hi--active";
-    case "pre_alert":
+    case "yellow":
+      return "map-thumb-hi--pre";
+    case "partial_red":
+      return "map-thumb-hi--active";
+    case "partial_yellow":
       return "map-thumb-hi--pre";
     default:
       return "map-thumb-hi--clear";

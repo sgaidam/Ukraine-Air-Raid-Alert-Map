@@ -4,8 +4,8 @@
  * No browser or Next.js globals — safe to import anywhere.
  */
 
-import { REGION_UID_TO_SVG } from "@/data/regionMapping";
-import type { AlertSnapshot } from "@/lib/types";
+import { REGION_UID_TO_SVG, OBLAST_NAME_UK_TO_SVG } from "@/data/regionMapping";
+import type { AlertSnapshot, AlertStatus, SecondaryAlert } from "@/lib/types";
 import type { HistoryEntry } from "@/lib/types";
 
 // The API can return camelCase or snake_case fields depending on version.
@@ -31,36 +31,100 @@ function getField(alert: RawAlert, camel: string, snake: string): string {
   return str(alert[camel] ?? alert[snake] ?? "");
 }
 
+function resolveSvgId(item: RawAlert): string | null {
+  const oblastUid =
+    getField(item, "locationOblastUid", "location_oblast_uid") ||
+    getField(item, "locationUid", "location_uid");
+  const uid = parseInt(oblastUid, 10);
+  if (uid && REGION_UID_TO_SVG[uid]) return REGION_UID_TO_SVG[uid];
+  const oblastName = getField(item, "locationOblast", "location_oblast");
+  return OBLAST_NAME_UK_TO_SVG[oblastName] ?? null;
+}
+
+type OblastAccum = {
+  hasOblastLevel: boolean;
+  highestLevel: "red" | "yellow";
+  earliestStart: string;
+  districts: string[];
+  secondaryAlerts: SecondaryAlert[];
+};
+
 /**
  * Parse the /v1/alerts/active.json response into AlertSnapshot[].
- * Uses locationOblastUid (parent oblast) so city/raion alerts bubble up correctly.
+ *
+ * Rules:
+ * - Only alert_type "air_raid" determines map color.
+ * - artillery_shelling / urban_fights are stored as secondaryAlerts (tooltip only).
+ * - Oblast-level air_raid  → solid "red" or "yellow".
+ * - Sub-region air_raid only → "partial_red" or "partial_yellow" (striped fill).
+ * - Highest alert_level among all sub-region alerts determines partial color.
  */
 export function parseActiveAlerts(raw: unknown): AlertSnapshot[] {
   if (!Array.isArray(raw)) return [];
 
-  const seen = new Set<string>();
-  const snapshots: AlertSnapshot[] = [];
+  const accum = new Map<string, OblastAccum>();
 
   for (const item of raw as RawAlert[]) {
-    // Prefer the parent oblast UID so sub-region alerts map to the right oblast.
-    const oblastUid =
-      getField(item, "locationOblastUid", "location_oblast_uid") ||
-      getField(item, "locationUid", "location_uid");
-
-    const uid = parseInt(oblastUid, 10);
-    if (!uid) continue;
-
-    const svgId = REGION_UID_TO_SVG[uid];
-    if (!svgId || seen.has(svgId)) continue;
-    seen.add(svgId);
+    const svgId = resolveSvgId(item);
+    if (!svgId) continue;
 
     const alertType = mapAlertType(
       getField(item, "alertType", "alert_type") || "air_raid",
     );
+    const locType = getField(item, "locationType", "location_type");
+    const alertLevel =
+      getField(item, "alertLevel", "alert_level") === "yellow"
+        ? ("yellow" as const)
+        : ("red" as const);
     const startedAt =
       getField(item, "startedAt", "started_at") || new Date().toISOString();
+    const titleEn =
+      getField(item, "locationTitleEn", "location_title_en") ||
+      getField(item, "locationTitle", "location_title");
 
-    snapshots.push({ svgId, alertType, alertStartedAt: startedAt });
+    if (!accum.has(svgId)) {
+      accum.set(svgId, {
+        hasOblastLevel: false,
+        highestLevel: "yellow",
+        earliestStart: startedAt,
+        districts: [],
+        secondaryAlerts: [],
+      });
+    }
+    const entry = accum.get(svgId)!;
+
+    if (alertType === "air_raid") {
+      if (locType === "oblast") entry.hasOblastLevel = true;
+      if (alertLevel === "red") entry.highestLevel = "red";
+      if (startedAt < entry.earliestStart) entry.earliestStart = startedAt;
+      if (locType !== "oblast" && titleEn) entry.districts.push(titleEn);
+    } else {
+      entry.secondaryAlerts.push({ alertType, locationTitleEn: titleEn, startedAt });
+    }
+  }
+
+  const snapshots: AlertSnapshot[] = [];
+
+  for (const [svgId, e] of accum) {
+    const hasAirRaid = e.hasOblastLevel || e.districts.length > 0;
+
+    let status: AlertStatus;
+    if (!hasAirRaid) {
+      status = "clear";
+    } else if (e.hasOblastLevel) {
+      status = e.highestLevel === "red" ? "red" : "yellow";
+    } else {
+      status = e.highestLevel === "red" ? "partial_red" : "partial_yellow";
+    }
+
+    snapshots.push({
+      svgId,
+      alertType: "air_raid",
+      alertStartedAt: e.earliestStart,
+      status,
+      affectedDistricts: e.districts,
+      secondaryAlerts: e.secondaryAlerts,
+    });
   }
 
   return snapshots;

@@ -17,9 +17,11 @@ type Props = {
 };
 
 const statusOrder: Record<RegionRow["status"], number> = {
-  active: 0,
-  pre_alert: 1,
-  clear: 2,
+  red: 0,
+  yellow: 1,
+  partial_red: 2,
+  partial_yellow: 3,
+  clear: 4,
 };
 
 function IconWarning({ className }: { className?: string }) {
@@ -125,20 +127,20 @@ export function RegionList({ regions, filterStatus = "all", onFilterChange }: Pr
     return copy;
   }, [regions, sortMode, locale]);
 
-  const activeRows = sorted.filter((r) => r.status === "active");
-  const preRows = sorted.filter((r) => r.status === "pre_alert");
+  const activeRows = sorted.filter((r) => r.status === "red" || r.status === "yellow");
+  const preRows = sorted.filter((r) => r.status === "partial_red" || r.status === "partial_yellow");
   const clearRows = sorted.filter((r) => r.status === "clear");
 
   return (
     <div className="glass-panel flex flex-col p-2.5 sm:p-3">
       {/* Filter bar */}
       <div className="mb-3 flex flex-wrap gap-1.5">
-        {(["all", "active", "pre_alert", "clear"] as FilterStatus[]).map((f) => {
+        {(["all", "alert", "partial", "clear"] as FilterStatus[]).map((f) => {
           const isActive = filterStatus === f;
           let label = t.showAll;
           let colorClass = "";
-          if (f === "active") { label = t.statActiveLabel; colorClass = "text-[var(--alert-red)] border-[var(--alert-red-border)]"; }
-          if (f === "pre_alert") { label = t.statPreLabel; colorClass = "text-[var(--alert-amber)] border-[var(--alert-amber-border)]"; }
+          if (f === "alert") { label = t.statActiveLabel; colorClass = "text-[var(--alert-red)] border-[var(--alert-red-border)]"; }
+          if (f === "partial") { label = t.statPreLabel; colorClass = "text-[var(--alert-amber)] border-[var(--alert-amber-border)]"; }
           if (f === "clear") { label = t.statClearLabel; colorClass = "text-[var(--safe-green)] border-[var(--safe-green-border)]"; }
           return (
             <button
@@ -183,7 +185,7 @@ export function RegionList({ regions, filterStatus = "all", onFilterChange }: Pr
       </div>
 
       <div className="space-y-4">
-        {(filterStatus === "all" || filterStatus === "active") && activeRows.length > 0 ? (
+        {(filterStatus === "all" || filterStatus === "alert") && activeRows.length > 0 ? (
           <section>
             <SectorHeader
               dotClass="bg-[var(--alert-red)] shadow-[0_0_10px_var(--alert-red-glow)]"
@@ -217,7 +219,7 @@ export function RegionList({ regions, filterStatus = "all", onFilterChange }: Pr
           </section>
         ) : null}
 
-        {(filterStatus === "all" || filterStatus === "pre_alert") && preRows.length > 0 ? (
+        {(filterStatus === "all" || filterStatus === "partial") && preRows.length > 0 ? (
           <section>
             <SectorHeader
               dotClass="bg-[var(--alert-amber)] shadow-[0_0_10px_var(--alert-amber-glow)]"
@@ -235,7 +237,7 @@ export function RegionList({ regions, filterStatus = "all", onFilterChange }: Pr
                         <IconDroneSmall className="mt-0.5 shrink-0 text-[var(--alert-amber)]" />
                         <div className="min-w-0 flex-1">
                           <p className="font-display text-xl leading-none font-normal tracking-wide text-[var(--text-bright)] uppercase">{label}</p>
-                          <p className="mt-1 font-mono text-[9px] uppercase tracking-wider text-[var(--text-muted)]">{statusLabelFromMessages(t, r.status)} · {threat}</p>
+                          <p className="mt-1 font-mono text-[9px] uppercase tracking-wider text-[var(--text-muted)]">{statusLabelFromMessages(t, r.status as Parameters<typeof statusLabelFromMessages>[1])} · {threat}</p>
                         </div>
                       </div>
                     </Link>
@@ -270,8 +272,8 @@ export function RegionList({ regions, filterStatus = "all", onFilterChange }: Pr
         ) : null}
 
         {filterStatus !== "all" && (
-          (filterStatus === "active" && activeRows.length === 0) ||
-          (filterStatus === "pre_alert" && preRows.length === 0) ||
+          (filterStatus === "alert" && activeRows.length === 0) ||
+          (filterStatus === "partial" && preRows.length === 0) ||
           (filterStatus === "clear" && clearRows.length === 0)
         ) ? (
           <p className="py-4 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)]">

@@ -9,7 +9,7 @@ import {
   formatDateTimeInZone,
   formatDurationSince,
 } from "@/lib/datetimeFormat";
-import { formatThreatTypeForDisplay } from "@/lib/threatType";
+import { formatThreatTypeForDisplay, formatSecondaryAlertType } from "@/lib/threatType";
 import { statusLabelFromMessages } from "@/lib/i18n/messages";
 
 type Props = {
@@ -20,9 +20,13 @@ type Props = {
 
 function statusColor(status: RegionRow["status"]): string {
   switch (status) {
-    case "active":
+    case "red":
       return "var(--alert-red)";
-    case "pre_alert":
+    case "yellow":
+      return "var(--alert-amber)";
+    case "partial_red":
+      return "var(--alert-red)";
+    case "partial_yellow":
       return "var(--alert-amber)";
     default:
       return "var(--safe-green)";
@@ -120,7 +124,7 @@ export function MapTooltip({ region, x, y }: Props) {
         {statusText}
       </p>
 
-      {region.status === "active" && region.alertStartedAt ? (
+      {region.status !== "clear" && region.alertStartedAt ? (
         <>
           <p
             style={{
@@ -145,30 +149,91 @@ export function MapTooltip({ region, x, y }: Props) {
             {t.ongoingLabel}{" "}
             {formatDurationSince(region.alertStartedAt, new Date(), locale, t)}
           </p>
-          <p
-            style={{
-              margin: "6px 0 0",
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.625rem",
-              color: "var(--text-muted)",
-            }}
-          >
-            {t.typeLabel} {threat}
-          </p>
         </>
       ) : null}
 
-      {region.status === "pre_alert" ? (
-        <p
+      {/* District list for partial states */}
+      {(region.status === "partial_red" || region.status === "partial_yellow") &&
+      region.affectedDistricts && region.affectedDistricts.length > 0 ? (
+        <div style={{ margin: "6px 0 0" }}>
+          <p
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.575rem",
+              color: "var(--text-muted)",
+              textTransform: "uppercase",
+              letterSpacing: "0.08em",
+              marginBottom: "2px",
+            }}
+          >
+            {t.affectedDistricts}
+          </p>
+          {region.affectedDistricts.slice(0, 5).map((d) => (
+            <p
+              key={d}
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.575rem",
+                color: "var(--text-secondary)",
+                margin: "1px 0",
+                lineHeight: 1.4,
+              }}
+            >
+              · {d}
+            </p>
+          ))}
+          {region.affectedDistricts.length > 5 ? (
+            <p
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.575rem",
+                color: "var(--text-muted)",
+                margin: "1px 0",
+              }}
+            >
+              {t.andNMore.replace("{n}", String(region.affectedDistricts.length - 5))}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Secondary alerts (artillery / urban_fights) — tooltip only */}
+      {region.secondaryAlerts && region.secondaryAlerts.length > 0 ? (
+        <div
           style={{
             margin: "6px 0 0",
-            fontFamily: "var(--font-mono)",
-            fontSize: "0.625rem",
-            color: "var(--text-muted)",
+            paddingTop: "5px",
+            borderTop: "1px solid rgba(255,255,255,0.07)",
           }}
         >
-          {t.probableTypeLabel} {threat}
-        </p>
+          <p
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.575rem",
+              color: "var(--text-muted)",
+              textTransform: "uppercase",
+              letterSpacing: "0.08em",
+              marginBottom: "2px",
+            }}
+          >
+            {t.alsoLabel}
+          </p>
+          {region.secondaryAlerts.map((sa, i) => (
+            <p
+              key={i}
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.575rem",
+                color: "var(--text-secondary)",
+                margin: "1px 0",
+                lineHeight: 1.4,
+              }}
+            >
+              · {formatSecondaryAlertType(sa.alertType, locale)}
+              {sa.locationTitleEn ? ` — ${sa.locationTitleEn}` : ""}
+            </p>
+          ))}
+        </div>
       ) : null}
     </div>,
     containerRef.current,

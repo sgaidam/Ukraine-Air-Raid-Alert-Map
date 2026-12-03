@@ -23,9 +23,11 @@ function statusBadgeClass(status: RegionRow["status"]): string {
   const base =
     "glass-panel mt-4 inline-block rounded-full border px-4 py-2 font-mono text-sm font-medium uppercase tracking-widest ";
   switch (status) {
-    case "active":
+    case "red":
+    case "partial_red":
       return `${base} glass-panel--danger text-[var(--alert-red)]`;
-    case "pre_alert":
+    case "yellow":
+    case "partial_yellow":
       return `${base} glass-panel--warning text-[var(--alert-amber)]`;
     default:
       return `${base} glass-panel--safe text-[var(--safe-green)]`;
@@ -61,55 +63,31 @@ export function RegionDetailClient({
             {t.currentStatus}
           </p>
           <span className={statusBadgeClass(region.status)}>
-            {statusLabelFromMessages(t, region.status)}
+            {statusLabelFromMessages(t, region.status as Parameters<typeof statusLabelFromMessages>[1])}
           </span>
-          {region.status === "active" && region.alertStartedAt ? (
-            <p className="mt-4 font-mono text-2xl font-medium tracking-tight text-[var(--text-bright)] sm:text-3xl">
-              <span className="text-sm text-[var(--text-muted)]">
-                {t.activeDurationLabel}
-              </span>
-              <br />
-              {formatDurationSince(
-                region.alertStartedAt,
-                new Date(),
-                locale,
-                t,
-              )}
-            </p>
-          ) : null}
-          {region.status === "active" ? (
-            <p className="mt-3 font-sans text-sm text-[var(--text-secondary)]">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                {t.typeLabel}
-              </span>{" "}
-              {formatThreatTypeForDisplay(
-                region.alertType,
-                region.specificThreat,
-                locale,
-              )}
-            </p>
-          ) : null}
-          {region.status === "pre_alert" ? (
-            <p className="mt-3 font-sans text-sm text-[var(--text-secondary)]">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                {t.probableTypeLabel}
-              </span>{" "}
-              {formatThreatTypeForDisplay(
-                region.alertType,
-                region.specificThreat,
-                locale,
-              )}
-            </p>
-          ) : null}
-          {region.status === "active" && region.alertStartedAt ? (
-            <p className="mt-2 font-mono text-xs text-[var(--text-muted)]">
-              {t.alertStartLabel}{" "}
-              {formatDateTimeInZone(
-                region.alertStartedAt,
-                timeZoneIana,
-                locale,
-              )}
-            </p>
+          {region.status !== "clear" && region.alertStartedAt ? (
+            <>
+              <p className="mt-4 font-mono text-2xl font-medium tracking-tight text-[var(--text-bright)] sm:text-3xl">
+                <span className="text-sm text-[var(--text-muted)]">
+                  {t.activeDurationLabel}
+                </span>
+                <br />
+                {formatDurationSince(
+                  region.alertStartedAt,
+                  new Date(),
+                  locale,
+                  t,
+                )}
+              </p>
+              <p className="mt-2 font-mono text-xs text-[var(--text-muted)]">
+                {t.alertStartLabel}{" "}
+                {formatDateTimeInZone(
+                  region.alertStartedAt,
+                  timeZoneIana,
+                  locale,
+                )}
+              </p>
+            </>
           ) : null}
 
           <RegionWeeklyHistory

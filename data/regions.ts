@@ -30,7 +30,7 @@ export const REGIONS: RegionMeta[] = [
   { id: "luhansk", nameEn: "Luhansk Oblast", nameUk: "Луганська область" },
   { id: "lviv", nameEn: "Lviv Oblast", nameUk: "Львівська область" },
   { id: "mykolaiv", nameEn: "Mykolaiv Oblast", nameUk: "Миколаївська область" },
-  { id: "odessa", nameEn: "Odessa Oblast", nameUk: "Одеська область" },
+  { id: "odessa", nameEn: "Odesa Oblast", nameUk: "Одеська область" },
   { id: "poltava", nameEn: "Poltava Oblast", nameUk: "Полтавська область" },
   { id: "rivne", nameEn: "Rivne Oblast", nameUk: "Рівненська область" },
   { id: "sumy", nameEn: "Sumy Oblast", nameUk: "Сумська область" },
